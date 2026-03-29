@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Green Leaf Bookstore</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+<style>
+  /* ========== CUSTOMISABLE THEME VARIABLES ========== */
+  :root {
+    --primary:        #2d6a4f;   /* Main green */
+    --primary-light:  #52b788;   /* Accent green */
+    --primary-dark:   #1b4332;   /* Dark green */
+    --primary-pale:   #d8f3dc;   /* Pale green tint */
+    --white:          #ffffff;
+    --off-white:      #f8fdf9;
+    --text-dark:      #1a2e22;
+    --text-mid:       #3d5a47;
+    --text-light:     #74a98a;
+    --border:         #c7e8d0;
+
+    /* Typography */
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body:    'Lato', Helvetica, sans-serif;
+
+    /* Store info — edit these */
+    --store-name:    "The Green Leaf";
+    --store-tagline: "Books that breathe life into every page";
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--off-white);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ---- CUSTOMISER PANEL ---- */
+  #customiser {
+    position: fixed; top: 50%; right: 0;
+    transform: translateY(-50%);
+    z-index: 1000;
+    display: flex; align-items: center;
+  }
+  #customiser-toggle {
+    background: var(--primary);
+    color: var(--white);
+    border: none; cursor: pointer;
+    padding: 12px 8px;
+    border-radius: 8px 0 0 8px;
+    font-size: 18px;
+    writing-mode: vertical-rl;
+    letter-spacing: 1px;
+    font-family: var(--font-body);
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    writing-mode: vertical-lr; transform: rotate(180deg);
+    padding: 16px 10px;
+    box-shadow: -3px 0 12px rgba(0,0,0,.15);
+    transition: background .2s;
+  }
+  #customiser-toggle:hover { background: var(--primary-dark); }
+  #customiser-panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-right: none;
+    border-radius: 12px 0 0 12px;
+    padding: 20px 18px;
+    width: 230px;
+    box-shadow: -6px 0 24px rgba(0,0,0,.1);
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  #customiser-panel.open { display: flex; }
+  #customiser-panel h3 {
+    font-family: var(--font-display);
+    font-size: 16px; color: var(--primary-dark);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .c-group label {
+    display: block; font-size: 11px; text-transform: uppercase;
+    letter-spacing: .8px; color: var(--text-light); margin-bottom: 5px;
+  }
+  .c-group input[type=color] {
+    width: 100%; height: 36px; border: 1px solid var(--border);
+    border-radius: 6px; cursor: pointer; padding: 2px;
+    background: none;
+  }
+  .c-group input[type=text],
+  .c-group input[type=number],
+  .c-group select {
+    width: 100%; padding: 7px 10px;
+    border: 1px solid var(--border); border-radius: 6px;
+    font-family: var(--font-body); font-size: 13px;
+    color: var(--text-dark); background: var(--off-white);
+  }
+  .c-btn {
+    background: var(--primary); color: var(--white);
+    border: none; border-radius: 6px; cursor: pointer;
+    padding: 9px; font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .8px;
+    transition: background .2s;
+  }
+  .c-btn:hover { background: var(--primary-dark); }
+  .c-btn.secondary {
+    background: var(--white); color: var(--primary);
+    border: 1px solid var(--primary);
+  }
+
+  /* ---- HEADER / NAV ---- */
+  header {
+    background: var(--white);
+    border-bottom: 2px solid var(--border);
+    position: sticky; top: 0; z-index: 500;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 6vw;
+    height: 70px;
+    box-shadow: 0 2px 16px rgba(45,106,79,.07);
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: var(--primary);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: var(--white);
+    flex-shrink: 0;
+  }
+  .logo-text { font-family: var(--font-display); font-size: 22px; font-weight: 900; color: var(--primary-dark); line-height: 1; }
+  .logo-sub { font-size: 11px; color: var(--text-light); letter-spacing: 1.5px; text-transform: uppercase; }
+
+  nav { display: flex; gap: 28px; align-items: center; }
+  nav a {
+    font-size: 13px; font-weight: 700; letter-spacing: .8px;
+    text-transform: uppercase; color: var(--text-mid);
+    text-decoration: none; transition: color .2s;
+    position: relative;
+  }
+  nav a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 2px; background: var(--primary-light);
+    transition: width .25s;
+  }
+  nav a:hover { color: var(--primary); }
+  nav a:hover::after { width: 100%; }
+  .nav-cta {
+    background: var(--primary); color: var(--white) !important;
+    padding: 9px 20px; border-radius: 50px;
+    transition: background .2s, transform .1s !important;
+  }
+  .nav-cta:hover { background: var(--primary-dark) !important; transform: translateY(-1px); }
+  .nav-cta::after { display: none !important; }
+
+  /* ---- HERO ---- */
+  .hero {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, var(--primary-light) 100%);
+    min-height: 85vh;
+    display: flex; align-items: center;
+    padding: 60px 6vw;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -100px; right: -100px;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.04);
+  }
+  .hero::after {
+    content: '';
+    position: absolute; bottom: -80px; left: -80px;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.03);
+  }
+  .hero-content { max-width: 580px; position: relative; z-index: 1; }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,.15);
+    color: var(--primary-pale);
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; padding: 6px 14px;
+    border-radius: 50px; border: 1px solid rgba(255,255,255,.2);
+    margin-bottom: 22px;
+    animation: fadeUp .7s ease both;
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(38px, 5.5vw, 68px);
+    line-height: 1.1; color: var(--white);
+    margin-bottom: 20px;
+    animation: fadeUp .7s .15s ease both;
+  }
+  .hero h1 em { color: var(--primary-pale); font-style: italic; }
+  .hero p {
+    font-size: 17px; color: rgba(255,255,255,.8);
+    line-height: 1.7; margin-bottom: 36px;
+    animation: fadeUp .7s .3s ease both;
+  }
+  .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; animation: fadeUp .7s .45s ease both; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 14px 28px; border-radius: 50px;
+    font-weight: 700; font-size: 14px; letter-spacing: .5px;
+    text-decoration: none; cursor: pointer; border: none;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+  .btn-white { background: var(--white); color: var(--primary-dark); }
+  .btn-outline { background: transparent; color: var(--white); border: 2px solid rgba(255,255,255,.5); }
+  .btn-outline:hover { border-color: var(--white); }
+
+  .hero-shelf {
+    position: absolute; right: 6vw; bottom: 0;
+    display: flex; align-items: flex-end; gap: 10px;
+    animation: fadeUp .9s .3s ease both;
+  }
+  .hero-book {
+    width: 56px;
+    border-radius: 3px 6px 6px 3px;
+    box-shadow: 4px 0 12px rgba(0,0,0,.3);
+    transition: transform .3s;
+    cursor: default;
+  }
+  .hero-book:hover { transform: translateY(-14px); }
+
+  /* ---- SECTION WRAPPER ---- */
+  section { padding: 80px 6vw; }
+  .section-header { text-align: center; margin-bottom: 50px; }
+  .section-tag {
+    display: inline-block;
+    color: var(--primary); font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .section-header h2 {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3.5vw, 44px);
+    color: var(--text-dark); margin-bottom: 12px;
+  }
+  .section-header p { font-size: 16px; color: var(--text-mid); max-width: 520px; margin: 0 auto; line-height: 1.7; }
+
+  /* ---- FEATURED BOOKS ---- */
+  .books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 28px;
+  }
+  .book-card {
+    background: var(--white);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(45,106,79,.07);
+    transition: transform .25s, box-shadow .25s;
+    cursor: pointer;
+    border: 1px solid var(--border);
+  }
+  .book-card:hover { transform: translateY(-6px); box-shadow: 0 12px 36px rgba(45,106,79,.14); }
+  .book-thumb {
+    width: 100%; aspect-ratio: 2/3;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 56px;
+    background: linear-gradient(160deg, var(--primary-pale), var(--border));
+    position: relative; overflow: hidden;
+  }
+  .book-badge {
+    position: absolute; top: 10px; left: 10px;
+    background: var(--primary); color: var(--white);
+    font-size: 10px; font-weight: 700; letter-spacing: .8px;
+    text-transform: uppercase; padding: 4px 10px; border-radius: 50px;
+  }
+  .book-info { padding: 14px 16px 18px; }
+  .book-genre { font-size: 10px; color: var(--text-light); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .book-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--text-dark); margin-bottom: 3px; line-height: 1.3; }
+  .book-author { font-size: 13px; color: var(--text-mid); margin-bottom: 10px; }
+  .book-footer { display: flex; align-items: center; justify-content: space-between; }
+  .book-price { font-weight: 700; font-size: 16px; color: var(--primary); }
+  .book-add {
+    background: var(--primary-pale); color: var(--primary);
+    border: none; border-radius: 50%; width: 32px; height: 32px;
+    font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .2s, color .2s;
+  }
+  .book-add:hover { background: var(--primary); color: var(--white); }
+
+  /* ---- CATEGORIES ---- */
+  .categories { background: var(--primary-pale); }
+  .cats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+  }
+  .cat-card {
+    background: var(--white); border-radius: 12px;
+    padding: 24px 16px; text-align: center;
+    border: 1px solid var(--border);
+    cursor: pointer; transition: all .25s;
+  }
+  .cat-card:hover { background: var(--primary); border-color: var(--primary); }
+  .cat-card:hover .cat-name, .cat-card:hover .cat-count { color: var(--white); }
+  .cat-icon { font-size: 32px; margin-bottom: 10px; }
+  .cat-name { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 3px; }
+  .cat-count { font-size: 12px; color: var(--text-light); }
+
+  /* ---- ABOUT STRIP ---- */
+  .about-strip {
+    background: var(--primary-dark);
+    display: flex; align-items: center; gap: 60px;
+    padding: 60px 6vw; flex-wrap: wrap;
+  }
+  .about-text { flex: 1; min-width: 280px; }
+  .about-text h2 { font-family: var(--font-display); font-size: 36px; color: var(--white); margin-bottom: 14px; }
+  .about-text p { font-size: 16px; color: rgba(255,255,255,.75); line-height: 1.8; margin-bottom: 22px; }
+  .stats { display: flex; gap: 36px; flex-wrap: wrap; }
+  .stat-num { font-family: var(--font-display); font-size: 38px; color: var(--primary-light); font-weight: 900; }
+  .stat-label { font-size: 13px; color: rgba(255,255,255,.6); text-transform: uppercase; letter-spacing: 1px; }
+  .about-img {
+    flex: 0 0 320px; min-width: 240px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    border-radius: 16px; aspect-ratio: 4/3;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 80px;
+  }
+
+  /* ---- NEWSLETTER ---- */
+  .newsletter {
+    background: var(--white);
+    text-align: center;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .newsletter h2 { font-family: var(--font-display); font-size: 32px; margin-bottom: 10px; color: var(--text-dark); }
+  .newsletter p { color: var(--text-mid); margin-bottom: 28px; font-size: 16px; }
+  .nl-form { display: flex; gap: 10px; max-width: 460px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+  .nl-input {
+    flex: 1; min-width: 200px;
+    padding: 13px 20px; border-radius: 50px;
+    border: 1px solid var(--border); font-size: 14px;
+    font-family: var(--font-body); color: var(--text-dark);
+    outline: none; transition: border-color .2s;
+  }
+  .nl-input:focus { border-color: var(--primary); }
+  .nl-btn {
+    background: var(--primary); color: var(--white);
+    padding: 13px 28px; border-radius: 50px;
+    font-weight: 700; font-size: 14px; border: none;
+    cursor: pointer; transition: background .2s;
+    font-family: var(--font-body);
+  }
+  .nl-btn:hover { background: var(--primary-dark); }
+
+  /* ---- FOOTER ---- */
+  footer {
+    background: var(--primary-dark);
+    color: rgba(255,255,255,.7);
+    padding: 50px 6vw 28px;
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 40px; margin-bottom: 40px;
+  }
+  .footer-logo { font-family: var(--font-display); font-size: 24px; color: var(--white); margin-bottom: 10px; }
+  footer p { font-size: 14px; line-height: 1.8; }
+  .footer-col h4 { color: var(--white); font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 14px; }
+  .footer-col a { display: block; color: rgba(255,255,255,.6); text-decoration: none; font-size: 14px; margin-bottom: 8px; transition: color .2s; }
+  .footer-col a:hover { color: var(--primary-light); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,.1);
+    padding-top: 22px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; flex-wrap: wrap; gap: 10px;
+  }
+  .socials { display: flex; gap: 12px; }
+  .social-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,.1); color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none; font-size: 14px;
+    transition: background .2s;
+  }
+  .social-btn:hover { background: var(--primary-light); }
+
+  /* ---- TOAST ---- */
+  #toast {
+    position: fixed; bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--primary-dark); color: var(--white);
+    padding: 12px 24px; border-radius: 50px;
+    font-size: 14px; font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    transition: transform .35s cubic-bezier(.175,.885,.32,1.275);
+    z-index: 2000; pointer-events: none;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    nav { display: none; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .hero-shelf { display: none; }
+    .about-strip { flex-direction: column; }
+    .about-img { flex: none; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== CUSTOMISER PANEL ===== -->
+<div id="customiser">
+  <button id="customiser-toggle" onclick="toggleCustomiser()">✦ Customise</button>
+  <div id="customiser-panel">
+    <h3>🎨 Customise Store</h3>
+
+    <div class="c-group">
+      <label>Store Name</label>
+      <input type="text" id="c-name" value="The Green Leaf" oninput="updateName(this.value)"/>
+    </div>
+    <div class="c-group">
+      <label>Tagline</label>
+      <input type="text" id="c-tagline" value="Books that breathe life into every page" oninput="updateTagline(this.value)"/>
+    </div>
+    <div class="c-group">
+      <label>Primary Green</label>
+      <input type="color" id="c-primary" value="#2d6a4f" oninput="updateVar('--primary', this.value)"/>
+    </div>
+    <div class="c-group">
+      <label>Accent Green</label>
+      <input type="color" id="c-accent" value="#52b788" oninput="updateVar('--primary-light', this.value)"/>
+    </div>
+    <div class="c-group">
+      <label>Dark Green</label>
+      <input type="color" id="c-dark" value="#1b4332" oninput="updateVar('--primary-dark', this.value)"/>
+    </div>
+    <div class="c-group">
+      <label>Pale Green (backgrounds)</label>
+      <input type="color" id="c-pale" value="#d8f3dc" oninput="updateVar('--primary-pale', this.value)"/>
+    </div>
+    <div class="c-group">
+      <label>Body Font</label>
+      <select onchange="updateFont(this.value)">
+        <option value="'Lato',sans-serif">Lato (default)</option>
+        <option value="'Georgia',serif">Georgia</option>
+        <option value="'Trebuchet MS',sans-serif">Trebuchet MS</option>
+        <option value="'Courier New',monospace">Courier New</option>
+      </select>
+    </div>
+    <div class="c-group">
+      <label>Hero Subtitle</label>
+      <input type="text" id="c-hero-sub" value="Your sanctuary for stories, wisdom, and worlds yet to be explored. Curated titles for every curious mind." oninput="updateHeroSub(this.value)"/>
+    </div>
+    <div class="c-group">
+      <label>Button Label</label>
+      <input type="text" id="c-btn-label" value="Shop Now" oninput="document.getElementById('hero-btn').textContent='📚 '+this.value"/>
+    </div>
+    <button class="c-btn" onclick="resetDefaults()">Reset to Default</button>
+    <button class="c-btn secondary" onclick="toggleCustomiser()">Close</button>
+  </div>
+</div>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">📗</div>
+    <div>
+      <div class="logo-text" id="header-name">The Green Leaf</div>
+      <div class="logo-sub">Bookstore</div>
+    </div>
+  </a>
+  <nav>
+    <a href="#featured">New Arrivals</a>
+    <a href="#categories">Categories</a>
+    <a href="#about">About</a>
+    <a href="#newsletter" class="nav-cta">Visit Us</a>
+  </nav>
+</header>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">✦ Now Open — Spring Collection 2026</div>
+    <h1>Where Every <em>Story</em> Finds Its Reader</h1>
+    <p id="hero-subtitle">Your sanctuary for stories, wisdom, and worlds yet to be explored. Curated titles for every curious mind.</p>
+    <div class="hero-actions">
+      <a href="#featured" class="btn btn-white" id="hero-btn">📚 Shop Now</a>
+      <a href="#categories" class="btn btn-outline">Browse Categories</a>
+    </div>
+  </div>
+  <!-- Decorative book stack -->
+  <div class="hero-shelf">
+    <div class="hero-book" style="height:200px;background:linear-gradient(180deg,#a8dadc,#457b9d)"></div>
+    <div class="hero-book" style="height:240px;background:linear-gradient(180deg,#f4d35e,#ee964b)"></div>
+    <div class="hero-book" style="height:190px;background:linear-gradient(180deg,#c77dff,#7b2d8b)"></div>
+    <div class="hero-book" style="height:260px;background:linear-gradient(180deg,#d8f3dc,#52b788)"></div>
+    <div class="hero-book" style="height:210px;background:linear-gradient(180deg,#ffd6a5,#e07a5f)"></div>
+  </div>
+</section>
+
+<!-- ===== FEATURED BOOKS ===== -->
+<section id="featured">
+  <div class="section-header">
+    <div class="section-tag">✦ New Arrivals</div>
+    <h2>Handpicked Just For You</h2>
+    <p>Our curators select the finest reads each season — from debut novelists to beloved classics.</p>
+  </div>
+  <div class="books-grid" id="books-grid">
+    <!-- Generated by JS below -->
+  </div>
+</section>
+
+<!-- ===== CATEGORIES ===== -->
+<section id="categories" class="categories">
+  <div class="section-header">
+    <div class="section-tag">✦ Browse By Genre</div>
+    <h2>Find Your Next Obsession</h2>
+    <p>Over 12,000 titles across every genre imaginable.</p>
+  </div>
+  <div class="cats-grid">
+    <div class="cat-card"><div class="cat-icon">🌍</div><div class="cat-name">Fiction</div><div class="cat-count">2,340 titles</div></div>
+    <div class="cat-card"><div class="cat-icon">🔭</div><div class="cat-name">Science</div><div class="cat-count">980 titles</div></div>
+    <div class="cat-card"><div class="cat-icon">🕵️</div><div class="cat-name">Mystery</div><div class="cat-count">1,450 titles</div></div>
+    <div class="cat-card"><div class="cat-icon">💡</div><div class="cat-name">Self-Help</div><div class="cat-count">720 titles</div></div>
+    <div class="cat-card"><div class="cat-icon">🐉</div><div class="cat-name">Fantasy</div><div class="cat-count">1,890 titles</div></div>
+    <div class="cat-card"><div class="cat-icon">🧒</div><div class="cat-name">Children</div><div class="cat-count">650 titles</div></div>
+    <div class="cat-card"><div class="cat-icon">📜</div><div class="cat-name">History</div><div class="cat-count">1,100 titles</div></div>
+    <div class="cat-card"><div class="cat-icon">💻</div><div class="cat-name">Technology</div><div class="cat-count">540 titles</div></div>
+  </div>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section id="about" class="about-strip">
+  <div class="about-text">
+    <h2>A Store Born From a Love of Reading</h2>
+    <p>Founded in 2009, The Green Leaf has been a cornerstone of our community. We believe every book holds the power to change a life — and we've dedicated ourselves to connecting readers with exactly the right story at the right time.</p>
+    <div class="stats">
+      <div><div class="stat-num" id="stat-books">12k+</div><div class="stat-label">Titles</div></div>
+      <div><div class="stat-num" id="stat-years">17</div><div class="stat-label">Years</div></div>
+      <div><div class="stat-num" id="stat-readers">50k+</div><div class="stat-label">Readers</div></div>
+    </div>
+  </div>
+  <div class="about-img">📚</div>
+</section>
+
+<!-- ===== NEWSLETTER ===== -->
+<section id="newsletter" class="newsletter">
+  <div class="section-header" style="margin-bottom:0">
+    <div class="section-tag">✦ Stay In The Loop</div>
+    <h2>Get First Look at New Arrivals</h2>
+    <p>Join 8,000+ readers who receive our monthly curated reading list — no spam, ever.</p>
+  </div>
+  <br/>
+  <div class="nl-form">
+    <input class="nl-input" type="email" placeholder="your@email.com" id="nl-email"/>
+    <button class="nl-btn" onclick="subscribe()">Subscribe Free</button>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo" id="footer-name">The Green Leaf</div>
+      <p>A community bookstore with a passion for putting the right story in the right hands. Open every day.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <a href="#">New Arrivals</a>
+      <a href="#">Bestsellers</a>
+      <a href="#">Staff Picks</a>
+      <a href="#">Gift Cards</a>
+    </div>
+    <div class="footer-col">
+      <h4>Info</h4>
+      <a href="#">About Us</a>
+      <a href="#">Events</a>
+      <a href="#">Blog</a>
+      <a href="#">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Help</h4>
+      <a href="#">Shipping</a>
+      <a href="#">Returns</a>
+      <a href="#">FAQ</a>
+      <a href="#">Privacy</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span id="footer-copy">© 2026 The Green Leaf Bookstore. All rights reserved.</span>
+    <div class="socials">
+      <a class="social-btn" href="#">𝕏</a>
+      <a class="social-btn" href="#">f</a>
+      <a class="social-btn" href="#">in</a>
+      <a class="social-btn" href="#">◎</a>
+    </div>
+  </div>
+</footer>
+
+<div id="toast">✓ Added to cart!</div>
+
+<script>
+  // ---- Book data ----
+  const books = [
+    { emoji:'🌿', genre:'Literary Fiction', title:'The Verdant Shore', author:'Elena Marsh', price:'$18.99', badge:'New' },
+    { emoji:'🔮', genre:'Fantasy', title:'A Crown of Moss', author:'T.R. Aldwyn', price:'$16.50', badge:'Staff Pick' },
+    { emoji:'🧠', genre:'Psychology', title:'The Quiet Mind', author:'Dr. Sara Kim', price:'$14.99', badge:'Bestseller' },
+    { emoji:'🌌', genre:'Sci-Fi', title:'Orbit & Origin', author:'James Voss', price:'$17.00', badge:null },
+    { emoji:'🗺️', genre:'Adventure', title:'Maps of the Unknown', author:'Luca Ferretti', price:'$19.50', badge:'New' },
+    { emoji:'🌹', genre:'Romance', title:'Between Two Seasons', author:'Amara Osei', price:'$13.99', badge:null },
+    { emoji:'🦋', genre:'Memoir', title:'Wings I Did Not Know', author:'Priya Nair', price:'$15.99', badge:'Award' },
+    { emoji:'🕰️', genre:'Historical', title:'The Clockmaker\'s Son', author:'W. Bellamy', price:'$20.00', badge:null },
+  ];
+
+  function renderBooks() {
+    const grid = document.getElementById('books-grid');
+    grid.innerHTML = books.map(b => `
+      <div class="book-card">
+        <div class="book-thumb">
+          <span style="font-size:58px">${b.emoji}</span>
+          ${b.badge ? `<span class="book-badge">${b.badge}</span>` : ''}
+        </div>
+        <div class="book-info">
+          <div class="book-genre">${b.genre}</div>
+          <div class="book-title">${b.title}</div>
+          <div class="book-author">${b.author}</div>
+          <div class="book-footer">
+            <span class="book-price">${b.price}</span>
+            <button class="book-add" onclick="addToCart('${b.title}')">+</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+  renderBooks();
+
+  // ---- Cart toast ----
+  function addToCart(title) {
+    const t = document.getElementById('toast');
+    t.textContent = `✓ "${title}" added to cart!`;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ---- Newsletter ----
+  function subscribe() {
+    const v = document.getElementById('nl-email').value.trim();
+    if (!v.includes('@')) { alert('Please enter a valid email.'); return; }
+    const t = document.getElementById('toast');
+    t.textContent = `📬 Subscribed! Welcome to the club.`;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+    document.getElementById('nl-email').value = '';
+  }
+
+  // ---- Customiser ----
+  function toggleCustomiser() {
+    const p = document.getElementById('customiser-panel');
+    p.classList.toggle('open');
+  }
+  function updateVar(name, val) {
+    document.documentElement.style.setProperty(name, val);
+  }
+  function updateName(v) {
+    document.getElementById('header-name').textContent = v;
+    document.getElementById('footer-name').textContent = v;
+    document.getElementById('footer-copy').textContent = `© 2026 ${v} Bookstore. All rights reserved.`;
+    document.title = v + ' Bookstore';
+  }
+  function updateTagline(v) {
+    // tagline shown in hero subtitle by default
+    document.getElementById('hero-subtitle').textContent = v;
+  }
+  function updateHeroSub(v) {
+    document.getElementById('hero-subtitle').textContent = v;
+  }
+  function updateFont(v) {
+    document.documentElement.style.setProperty('--font-body', v);
+  }
+  function resetDefaults() {
+    const defaults = {
+      '--primary':       '#2d6a4f',
+      '--primary-light': '#52b788',
+      '--primary-dark':  '#1b4332',
+      '--primary-pale':  '#d8f3dc',
+      '--font-body':     "'Lato', Helvetica, sans-serif",
+    };
+    for (const [k,v] of Object.entries(defaults)) {
+      document.documentElement.style.setProperty(k, v);
+    }
+    document.getElementById('c-primary').value   = '#2d6a4f';
+    document.getElementById('c-accent').value    = '#52b788';
+    document.getElementById('c-dark').value      = '#1b4332';
+    document.getElementById('c-pale').value      = '#d8f3dc';
+    document.getElementById('c-name').value      = 'The Green Leaf';
+    document.getElementById('c-tagline').value   = 'Books that breathe life into every page';
+    updateName('The Green Leaf');
+    document.getElementById('hero-subtitle').textContent = 'Your sanctuary for stories, wisdom, and worlds yet to be explored. Curated titles for every curious mind.';
+    document.getElementById('hero-btn').textContent = '📚 Shop Now';
+  }
+</script>
+</body>
+</html>
